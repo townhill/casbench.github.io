@@ -103,7 +103,7 @@ end
     @test verified("-csc(e+f*x)^2")
     # input the program cannot read is an error of the case, with the program's message
     @test_throws ErrorException INTEGRATE_TEXT("x**2", "x", FPARAMS)
-    @test occursin("unsupported function Zeta", try INTEGRATE_TEXT("Zeta(0,2,x)", "x", FPARAMS); "" catch err; sprint(showerror, err) end)
+    @test occursin("unsupported function Zeta", try INTEGRATE_TEXT("Zeta(1,2,x)", "x", FPARAMS); "" catch err; sprint(showerror, err) end)
     @test occursin(r"revision [0-9a-f]{40}|version v\d+\.\d+\.\d+", VERSIONS()[1][2])
 end
 
@@ -199,6 +199,8 @@ end
         @test b isa FerBasis && b.elapsed >= 0 && !UNSOLVED(:groebner, b)
         @test pr.check(b)[1] === :verified
     end
+    # one thread, as every system: the program runs with GOMAXPROCS=1
+    @test "GOMAXPROCS=1" in ferratica_cmd(["--version"]).env
     # a basis that is not one of the ideal is not verified
     pr = PROBLEMS[findfirst(p -> p.name == "cyclic4 over Q", PROBLEMS)]
     @test pr.check(FerBasis(["z1 + z2", "z3^2 - 1"], 0.0))[1] !== :verified

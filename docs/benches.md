@@ -238,7 +238,7 @@ adapter wires RSSN's `pgcd`, `cfactor`, `dsolve`, `trigsimp`, `assuming`/`with_c
 benches B, D, F, H and I: one process per call (`Mathilda -file`), the Maple-like text printed in Mathematica syntax
 (the upper-case parameters renamed, since C, D, E, I and N are built-in symbols), the answer and its values at the
 check points computed by mathilda itself. It has no code generation in this adapter (bench I).
-Ferratica (a computer algebra system in Go built around the Risch algorithm, release v0.1.1, under the PolyForm
+Ferratica (a computer algebra system in Go built around the Risch algorithm, release v0.1.4, under the PolyForm
 Noncommercial licence, `lib/adapters/ferratica.jl`)
 joins benches B, D, F, G, H and I: one process per call (`ferratica integrate`, `expand`, `factor`, ...), each
 printing a JSON object with a status, the answer and the time of the operation; the values of an answer are the

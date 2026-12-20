@@ -34,6 +34,10 @@ const FERRATICA = get(ENV, "FERRATICA", "ferratica")
 const CASE_LIMIT = get(ENV, "BENCH_CASE_TIMEOUT", "600")   # seconds; a subprocess never outlives the case
 const SYSTEM = "Ferratica"
 const REPEATS = 1                      # one process per case
+# Every system runs on one thread (docs/methodology.md). The program is written in Go, and over Q its groebner runs
+# several primes and Buchberger's algorithm at once (about 5.5 cores on katsura8 over Q, v0.1.2): GOMAXPROCS=1 keeps
+# it to one, as Giac is kept to one with threads:=1.
+ferratica_cmd(args::Vector{String}) = addenv(`timeout -k 5 $CASE_LIMIT $FERRATICA $args`, "GOMAXPROCS" => "1")
 
 # ---- the Maple-like text in the program's syntax ---------------------------------------------------------------------
 const IDENT = r"[A-Za-z_][A-Za-z_0-9]*"
@@ -164,7 +168,7 @@ function run_ferratica(args::Vector{String})
     end
     errfile = tempname()
     out = try
-        read(pipeline(ignorestatus(`timeout -k 5 $CASE_LIMIT $FERRATICA $args`); stderr = errfile), String)
+        read(pipeline(ignorestatus(ferratica_cmd(args)); stderr = errfile), String)
     finally
         foreach(f -> rm(f; force = true), files)
         get(ENV, "BENCH_DEBUG", "0") == "1" && isfile(errfile) && print(stderr, read(errfile, String))
@@ -450,7 +454,7 @@ function VERSIONS()
     rev = try strip(read(pipeline(`$path --version`; stderr = devnull), String)) catch; "" end
     info = try read(pipeline(`go version -m $path`; stderr = devnull), String) catch; "" end
     m = match(r"build\s+vcs\.time=(\S+)", info)
-    # `--version` prints a release (v0.1.1) or, for a build between releases, the commit
+    # `--version` prints a release (v0.1.4) or, for a build between releases, the commit
     kind = occursin(r"^[0-9a-f]{40}", rev) ? "revision" : "version"
     v = isempty(rev) ? "revision unknown" : "$kind $rev" * (m === nothing ? "" : " ($(m[1]))")
     sha = try first(split(read(`sha256sum $path`, String))) catch; "unknown" end

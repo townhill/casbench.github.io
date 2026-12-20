@@ -63,13 +63,13 @@
       # Ferratica (https://github.com/townhill/Ferratica, PolyForm-Noncommercial-1.0.0), a computer algebra system in Go
       # built around the Risch algorithm: the Linux build of a release, pinned by its hash. The binary is statically
       # linked, so it is installed as it is.
-      ferraticaVersion = "0.1.1";
+      ferraticaVersion = "0.1.4";
       ferratica = pkgs.stdenv.mkDerivation {
         pname = "ferratica";
         version = ferraticaVersion;
         src = pkgs.fetchurl {
           url = "https://github.com/townhill/Ferratica/releases/download/v${ferraticaVersion}/ferratica_linux_amd64.tar.gz";
-          hash = "sha256-/QeWy/x4LS/H2WJS0QAjovDQzRuIMqZx8JAF82WSE2k=";
+          hash = "sha256-xPZpHYiyipOdaGZmRS9NcnOI4usQKDAbDK+UUSOWKPU=";
         };
         dontStrip = true;
         dontPatchELF = true;
